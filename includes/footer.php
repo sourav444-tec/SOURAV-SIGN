@@ -59,6 +59,9 @@ $socials    = store_social_links();
 <?php if (is_file(ROOT_PATH . '/assets/js/main.js') || is_file(ROOT_PATH . '/assets/js/main.min.js')): ?>
     <script src="<?= e(asset('js/main.js')) ?>" defer></script>
 <?php endif; ?>
+<?php if (is_file(ROOT_PATH . '/assets/js/cart.js') || is_file(ROOT_PATH . '/assets/js/cart.min.js')): ?>
+    <script src="<?= e(asset('js/cart.js')) ?>" defer></script>
+<?php endif; ?>
 <?php foreach ($extraJs as $jsFile): ?>
     <script src="<?= e(asset((string) $jsFile)) ?>" defer></script>
 <?php endforeach; ?>

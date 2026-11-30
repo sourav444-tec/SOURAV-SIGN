@@ -1,0 +1,20 @@
+# Uploads: images only, never executed. Needs Apache 2.4 (mod_authz_core).
+Options -Indexes -ExecCGI
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    # Everything is denied except plain image files.
+    Require all denied
+    <FilesMatch "(?i)^[^.]+\.(jpe?g|png|webp)$">
+        Require all granted
+    </FilesMatch>
+</IfModule>

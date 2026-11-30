@@ -26,6 +26,12 @@ $faviconFile = ROOT_PATH . '/assets/icons/favicon.png';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    
+    <!-- added later from GPT-->
+         <script>document.documentElement.classList.add('js');</script> 
+
+
     <meta name="theme-color" content="#0a0a0a">
     <title><?= e($fullTitle) ?></title>
     <meta name="description" content="<?= e($metaDescription) ?>">

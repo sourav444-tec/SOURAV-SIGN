@@ -1,0 +1,124 @@
+<!-- <?php
+declare(strict_types=1);
+
+/**
+ * ONE-TIME first-admin setup. DELETE THIS FILE after creating the admin.
+ * Needs ADMIN_SETUP_KEY (16+ characters) in config/config.local.php.
+ */
+
+require_once __DIR__ . '/../config/config.php';
+
+$adminPublicPage = true;
+$pageTitle       = 'First Admin Setup';
+
+$keyConfigured = defined('ADMIN_SETUP_KEY') && is_string(ADMIN_SETUP_KEY) && strlen(ADMIN_SETUP_KEY) >= 16;
+$state         = 'form';   // form | disabled | exists | error
+$username      = '';
+
+if (!$keyConfigured) {
+    $state = 'disabled';
+} else {
+    try {
+        $count = (int) (db_select_one('SELECT COUNT(*) AS c FROM admins')['c'] ?? 0);
+        if ($count > 0) {
+            $state = 'exists';
+        }
+    } catch (Throwable $e) {
+        error_log('[SETUP] ' . $e->getMessage());
+        $state = 'error';
+    }
+}
+
+if ($state === 'form' && is_post()) {
+    $username = post_text('username', 30);
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $confirm  = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
+    $key      = is_string($_POST['setup_key'] ?? null) ? $_POST['setup_key'] : '';
+    $errors   = [];
+
+    if (!csrf_verify(csrf_request_token())) {
+        $errors[] = 'Your session expired. Please try again.';
+    }
+    if (!hash_equals((string) ADMIN_SETUP_KEY, $key)) {
+        $errors[] = 'The setup key is not correct.';
+        usleep(500000);
+    }
+    if (!preg_match('/^[A-Za-z0-9_.-]{3,30}$/', $username)) {
+        $errors[] = 'Username must be 3 to 30 characters: letters, numbers, dot, dash or underscore.';
+    }
+    $errors = array_merge($errors, password_errors($password));
+    if (!hash_equals($password, $confirm)) {
+        $errors[] = 'The two passwords do not match.';
+    }
+
+    if ($errors === []) {
+        try {
+            // Inserts only while the table is still empty (safe against double submits).
+            $created = db_run(
+                'INSERT INTO admins (username, password_hash)
+                 SELECT :u, :h FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM admins)',
+                ['u' => $username, 'h' => make_password_hash($password)]
+            );
+            if ($created === 1) {
+                app_log('First admin created: ' . $username . ' from ' . client_ip());
+                flash_set('success', 'Admin created. Now DELETE admin/setup.php and log in.');
+                redirect(url('admin/login.php'));
+            }
+            $state = 'exists';
+        } catch (Throwable $e) {
+            error_log('[SETUP] ' . $e->getMessage());
+            $errors[] = 'Could not create the admin. Check the database and try again.';
+        }
+    }
+
+    foreach ($errors as $message) {
+        flash_set('error', $message);
+    }
+}
+
+require_once INCLUDES_PATH . '/admin/header.php';
+?>
+        <div class="admin-login-card">
+            <h1 class="admin-login-title">First Admin Setup</h1>
+
+<?php if ($state === 'disabled'): ?>
+            <p class="empty-state-text">Setup is disabled. Add <code>ADMIN_SETUP_KEY</code> (16+ characters) to <code>config/config.local.php</code> to enable it.</p>
+<?php elseif ($state === 'exists'): ?>
+            <p class="empty-state-text">An admin already exists, so setup is closed. Please delete <code>admin/setup.php</code>.</p>
+            <a class="btn btn-primary btn-block" href="<?= e(url('admin/login.php')) ?>">Go to Login</a>
+<?php elseif ($state === 'error'): ?>
+            <p class="empty-state-text">The database is not reachable or the <code>admins</code> table is missing. Import <code>database/souravs_stamp.sql</code> and try again.</p>
+<?php else: ?>
+            <p class="dev-notice" role="note">Creates the first admin account. Delete this file afterwards.</p>
+            <form action="<?= e(url('admin/setup.php')) ?>" method="post" autocomplete="off">
+                <?= csrf_field() ?>
+                <div class="form-group">
+                    <label class="form-label" for="su-key">Setup Key</label>
+                    <input class="form-control" type="password" id="su-key" name="setup_key" required maxlength="100" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="su-username">Admin Username</label>
+                    <input class="form-control" type="text" id="su-username" name="username" value="<?= e($username) ?>" required maxlength="30" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="su-password">Password</label>
+                    <div class="password-field">
+                        <input class="form-control" type="password" id="su-password" name="password" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="su-rules">
+                        <button type="button" class="pw-toggle" data-toggle-password="#su-password" aria-pressed="false">Show</button>
+                    </div>
+                    <p class="form-hint" id="su-rules">At least 8 characters, with a letter and a number.</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="su-confirm">Confirm Password</label>
+                    <div class="password-field">
+                        <input class="form-control" type="password" id="su-confirm" name="confirm_password" required minlength="8" maxlength="72" autocomplete="new-password">
+                        <button type="button" class="pw-toggle" data-toggle-password="#su-confirm" aria-pressed="false">Show</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Create Admin</button>
+            </form>
+<?php endif; ?>
+
+            <p class="admin-login-back"><a href="<?= e(url('')) ?>"><?= icon('arrow-left') ?> Back to Website</a></p>
+        </div>
+<?php require_once INCLUDES_PATH . '/admin/footer.php'; ?> -->
