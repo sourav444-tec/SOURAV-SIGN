@@ -36,12 +36,17 @@ $highlights = [
 ];
 
 // Store gallery photos (placeholders appear until real photos are added).
-$galleryPhotos = [
-    ['file' => 'assets/images/store/store-1.jpg', 'alt' => 'Store photo 1 of 4'],
-    ['file' => 'assets/images/store/store-2.jpg', 'alt' => 'Store photo 2 of 4'],
-    ['file' => 'assets/images/store/store-3.jpg', 'alt' => 'Store photo 3 of 4'],
-    ['file' => 'assets/images/store/store-4.jpg', 'alt' => 'Store photo 4 of 4'],
-];
+// $galleryPhotos = [
+//     ['file' => 'assets/images/store/store-1.jpg', 'alt' => 'Store photo 1 of 4'],
+//     ['file' => 'assets/images/store/store-2.jpg', 'alt' => 'Store photo 2 of 4'],
+//     ['file' => 'assets/images/store/store-3.jpg', 'alt' => 'Store photo 3 of 4'],
+//     ['file' => 'assets/images/store/store-4.jpg', 'alt' => 'Store photo 4 of 4'],
+// ];
+
+//edit later
+// Store photos from the admin gallery (falls back to placeholders when there are none).
+$galleryPhotos = get_gallery_photos(4);
+//ends here
 
 $waUrl   = store_whatsapp_url('Hello, I would like to enquire about your products.');
 $mapsUrl = store_maps_url();

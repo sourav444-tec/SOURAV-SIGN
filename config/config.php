@@ -36,10 +36,19 @@ if (is_file($configLocal)) {
  * ------------------------------------------------------------------ */
 defined('APP_ENV')        || define('APP_ENV', 'development');   // 'development' | 'production'
 defined('APP_NAME')       || define('APP_NAME', "Sourav's Stamp");
-defined('STORE_NAME')     || define('STORE_NAME', 'Sourav Sign Stamp Store');
+// defined('STORE_NAME')     || define('STORE_NAME', 'Sourav Sign Stamp Store');
+
+
+//added later 
+require_once CONFIG_PATH . '/database.php';       // needed early: the shop name comes from the database
+require_once INCLUDES_PATH . '/settings.php';
+defined('STORE_NAME')     || define('STORE_NAME', (site_settings()['store_name'] ?? '') !== '' ? site_settings()['store_name'] : 'Sourav Sign Stamp Store');
+//ends here
+
+
 defined('STORE_TAGLINE')  || define('STORE_TAGLINE', 'Your Sign • Our Quality');
 // URL path of the project. XAMPP: '/souravs-stamp'. Production at domain root: ''.
-defined('BASE_URL') || define('BASE_URL', '/SOURAV-SIGN');
+defined('BASE_URL')       || define('BASE_URL', '/souravs-stamp');
 defined('SESSION_NAME')   || define('SESSION_NAME', 'SSSESSID');
 defined('ADMIN_IDLE_TIMEOUT') || define('ADMIN_IDLE_TIMEOUT', 1800); // seconds (30 min)
 
@@ -120,4 +129,3 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once CONFIG_PATH . '/database.php';
 require_once INCLUDES_PATH . '/auth.php';
 require_once INCLUDES_PATH . '/cart-functions.php';
-

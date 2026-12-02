@@ -135,7 +135,16 @@ function admin_uploaded_files(string $field): array
  * Checks: upload status, size, real MIME type (not the file name), dimensions; re-encodes with GD
  * (strips metadata/hidden payloads); random file name. Throws AdminUserError with a safe message.
  */
-function admin_store_image(array $file): string
+//function admin_store_image(array $file): string becomes
+//edit later:
+function admin_store_image(array $file, string $folder = 'products'): string
+//ends here
+
+
+
+
+
+
 {
     $err = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
     if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
@@ -171,13 +180,25 @@ function admin_store_image(array $file): string
         throw new AdminUserError('Images can be at most ' . ADMIN_IMAGE_MAX_DIM . ' x ' . ADMIN_IMAGE_MAX_DIM . ' pixels.');
     }
 
-    $dir = UPLOADS_PATH . '/products';
+    // $dir = UPLOADS_PATH . '/products'; becomes
+// edit later
+        $folder = $folder === 'gallery' ? 'gallery' : 'products';
+    $dir    = UPLOADS_PATH . '/' . $folder;
+//ends here
+
+
     if (!is_dir($dir) || !is_writable($dir)) {
         throw new AdminUserError('The uploads folder is missing or not writable.');
     }
 
     [$ext, $loader] = $types[$mime];
-    $relative       = 'uploads/products/' . bin2hex(random_bytes(16)) . '.' . $ext;
+    // $relative       = 'uploads/products/' . bin2hex(random_bytes(16)) . '.' . $ext; becomes
+
+    //edit later:
+        $relative       = 'uploads/' . $folder . '/' . bin2hex(random_bytes(16)) . '.' . $ext;
+    //ends here
+
+
     $dest           = ROOT_PATH . '/' . $relative;
 
     if (function_exists($loader)) {
@@ -221,7 +242,13 @@ function admin_store_image(array $file): string
 /** Deletes a file only if it is one of our own random upload names (never sample or other files). */
 function admin_delete_image_file(string $relative): void
 {
-    if (!preg_match('#^uploads/products/[a-f0-9]{32}\.(jpg|png|webp)$#', $relative)) {
+    //if (!preg_match('#^uploads/products/[a-f0-9]{32}\.(jpg|png|webp)$#', $relative)) { becomes
+
+    //edit later
+            if (!preg_match('#^uploads/(products|gallery)/[a-f0-9]{32}\.(jpg|png|webp)$#', $relative)) {
+    //ends here
+
+
         return;
     }
     $full = ROOT_PATH . '/' . $relative;

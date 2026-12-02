@@ -1,0 +1,8 @@
+/* Gallery management extras (loaded after admin-crud.css) */
+.gallery-card.is-hidden { opacity: .6; }
+.gallery-card-caption { display: flex; flex-direction: column; gap: .15rem; padding: .6rem .75rem 0; font-size: .82rem; }
+.gallery-card-caption strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gallery-card-caption small { color: var(--color-text-muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.gallery-card-caption .status { align-self: flex-start; }
+.gallery-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .6rem .75rem .75rem; }
+.gallery-card-actions .inline-form { display: inline-flex; gap: .35rem; }

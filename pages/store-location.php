@@ -40,12 +40,18 @@ $waUrl    = store_whatsapp_url('Hello, I would like to know more about visiting 
 $email    = is_valid_email((string) ($store['email'] ?? '')) ? (string) $store['email'] : '';
 
 // Store photos (placeholders appear until real photos are added).
-$storePhotos = [
-    ['file' => 'assets/images/store/store-1.jpg', 'alt' => 'Store photo 1 of 4'],
-    ['file' => 'assets/images/store/store-2.jpg', 'alt' => 'Store photo 2 of 4'],
-    ['file' => 'assets/images/store/store-3.jpg', 'alt' => 'Store photo 3 of 4'],
-    ['file' => 'assets/images/store/store-4.jpg', 'alt' => 'Store photo 4 of 4'],
-];
+// $storePhotos = [
+//     ['file' => 'assets/images/store/store-1.jpg', 'alt' => 'Store photo 1 of 4'],
+//     ['file' => 'assets/images/store/store-2.jpg', 'alt' => 'Store photo 2 of 4'],
+//     ['file' => 'assets/images/store/store-3.jpg', 'alt' => 'Store photo 3 of 4'],
+//     ['file' => 'assets/images/store/store-4.jpg', 'alt' => 'Store photo 4 of 4'],
+// ];
+
+//added later
+// Store photos from the admin gallery (falls back to placeholders when there are none).
+$storePhotos = get_gallery_photos(8);
+//ends here
+
 ?>
 
 <!-- ========================= PAGE BANNER ========================= -->

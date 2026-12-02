@@ -7,16 +7,12 @@ if (!defined('ROOT_PATH')) {
 }
 
 /**
- * PLACEHOLDER store details.
+ * Store details. Values saved in Admin > Website Settings (database) are used when they exist;
+ * otherwise the placeholder fallback below is used, so the site works without a database.
  *
- * Every value below is a sample taken from the design mockup. Replace them with
- * the real shop details before going live. In a later phase these will come from
- * the database (admin "Website Settings").
- *
- * - whatsapp_number: digits only, WITH country code, e.g. '919XXXXXXXXX'. Empty = WhatsApp not set up yet.
- * - phone_tel:       number for tap-to-call links, e.g. '+919XXXXXXXXX'. Empty = shown as plain text.
- * - maps_url:        full https:// Google Maps link. Empty = link to the Store Location page instead.
- * - social:          full https:// profile URLs. Empty = icon hidden in production.
+ * - whatsapp_number: digits only, WITH country code. Empty = WhatsApp not set up yet.
+ * - phone_tel:       tap-to-call number, e.g. +919876543210. Empty = shown as plain text.
+ * - maps_url / maps_embed_url: https:// links. Empty = not shown.
  *
  * @return array<string, mixed>
  */
@@ -28,25 +24,48 @@ function store_info(): array
         return $info;
     }
 
+    // Safe placeholder fallback (sample values from the design mockup).
     $info = [
-        'is_placeholder'  => true,   // set to false once real details are entered
+        'is_placeholder'  => true,
         'address_lines'   => ['123, Station Road', 'Serampore, Hooghly', 'West Bengal - 712201'],
         'phone_display'   => '+91 98765 43210',
         'phone_tel'       => '',
         'whatsapp_number' => '',
         'email'           => '',
         'maps_url'        => '',
+        'maps_embed_url'  => '',
         'availability'    => 'Available 9:00 AM - 8:00 PM',
         'hours'           => [
             ['label' => 'Mon - Sat', 'time' => '9:00 AM - 8:00 PM'],
             ['label' => 'Sunday',    'time' => '10:00 AM - 4:00 PM'],
         ],
-        'social'          => [
-            'facebook'  => '',
-            'instagram' => '',
-            'youtube'   => '',
-        ],
+        'social'          => ['facebook' => '', 'instagram' => '', 'youtube' => ''],
     ];
+
+    $s = function_exists('site_settings') ? site_settings() : [];
+    if (array_key_exists('address', $s)) {   // settings have been saved at least once
+        $g     = static fn (string $key): string => trim((string) ($s[$key] ?? ''));
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', $g('address')) ?: []), 'strlen'));
+        $hours = [];
+        for ($i = 1; $i <= 3; $i++) {
+            if ($g("hours_label_$i") !== '' || $g("hours_time_$i") !== '') {
+                $hours[] = ['label' => $g("hours_label_$i"), 'time' => $g("hours_time_$i")];
+            }
+        }
+        $info = [
+            'is_placeholder'  => false,
+            'address_lines'   => $lines,
+            'phone_display'   => $g('phone_display'),
+            'phone_tel'       => $g('phone_tel'),
+            'whatsapp_number' => $g('whatsapp_number'),
+            'email'           => $g('email'),
+            'maps_url'        => $g('maps_url'),
+            'maps_embed_url'  => $g('maps_embed_url'),
+            'availability'    => $g('availability'),
+            'hours'           => $hours,
+            'social'          => ['facebook' => $g('facebook'), 'instagram' => $g('instagram'), 'youtube' => $g('youtube')],
+        ];
+    }
 
     return $info;
 }
@@ -114,5 +133,5 @@ function render_placeholder_notice(): void
     }
 
     echo '<p class="dev-notice" role="note"><strong>Preview note:</strong> the address, phone number, hours and social links '
-       . 'on this site are placeholders. Edit <code>includes/store-info.php</code> before going live.</p>';
+       . 'on this site are placeholders. Enter the real details in Admin &gt; Website Settings.</p>';
 }

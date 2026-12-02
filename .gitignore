@@ -76,4 +76,5 @@ ehthumbs.db
 
 # NOTE: PHP/CSS/JS sources, README.md and .htaccess are NOT ignored.
 
+added-alter-table.txt
 config/config.local.txt
