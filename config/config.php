@@ -34,7 +34,12 @@ if (is_file($configLocal)) {
 /* ------------------------------------------------------------------
  * Application constants
  * ------------------------------------------------------------------ */
-defined('APP_ENV')        || define('APP_ENV', 'development');   // 'development' | 'production'
+//defined('APP_ENV')        || define('APP_ENV', 'development');   // 'development' | 'production'
+//added later
+// Fail-safe: anything that is not localhost is production unless config.local.php says otherwise.
+defined('APP_ENV')        || define('APP_ENV', in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1', '::1'], true) ? 'development' : 'production');
+//ends here
+
 defined('APP_NAME')       || define('APP_NAME', "Sourav's Stamp");
 // defined('STORE_NAME')     || define('STORE_NAME', 'Sourav Sign Stamp Store');
 

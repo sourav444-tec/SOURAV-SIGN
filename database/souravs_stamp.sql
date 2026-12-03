@@ -182,6 +182,8 @@ CREATE TABLE `order_items` (
 -- ---------------------------------------------------------------------
 CREATE TABLE `gallery` (
     `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    -- added later
+    `description` VARCHAR(255) NOT NULL DEFAULT '',
     `title`      VARCHAR(100) NOT NULL DEFAULT '',
     `image`      VARCHAR(255) NOT NULL,
     `sort_order` INT          NOT NULL DEFAULT 0,

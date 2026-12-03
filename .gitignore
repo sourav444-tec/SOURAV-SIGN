@@ -78,3 +78,15 @@ ehthumbs.db
 
 added-alter-table.txt
 config/config.local.txt
+admin/setup.php
+admin/setup*.txt
+
+# Local setup and reference files
+admin/setup.php
+admin/setup*.txt
+config/config.local.txt
+includes/sample-cart.txt
+includes/admin/sample-admin-data.txt
+
+includes/sample-cart.txt
+includes/admin/sample-admin-data.txt

@@ -2,10 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Contact page - INTERFACE ONLY (Phase 2).
- * The enquiry form is validated on the server, but NO message is saved, emailed or sent.
- * Real enquiry handling is built in a later phase.
- * Store details come from includes/store-info.php (PLACEHOLDER values).
+ * Contact page. A valid enquiry is saved to the contact_messages table (shown on the customer's
+ * page in the admin). Nothing is emailed. Duplicate protection: redirect after saving (refresh does
+ * not resubmit) and one message per 20 seconds per session.
  */
 
 require_once __DIR__ . '/../config/config.php';
@@ -25,10 +24,8 @@ function contact_error_html(string $key, array $errors): string
     return '<p class="field-error" id="error-' . $key . '">' . e($errors[$key]) . '</p>';
 }
 
-// ---- Form handling: validate only; nothing is stored or sent ----
-$values     = ['name' => '', 'phone' => '', 'email' => '', 'message' => ''];
-$errors     = [];
-$formPassed = false;
+$values = ['name' => '', 'phone' => '', 'email' => '', 'message' => ''];
+$errors = [];
 
 if (is_post()) {
     $values['name']    = post_text('name', 100);
@@ -55,7 +52,24 @@ if (is_post()) {
         $errors['message'] = 'Please enter your message (at least 10 characters).';
     }
 
-    $formPassed = ($errors === []);
+    if ($errors === []) {
+        if (time() - (int) ($_SESSION['_contact_last'] ?? 0) < 20) {
+            $errors['_form'] = 'Please wait a few seconds before sending another message.';
+        } else {
+            try {
+                db_run(
+                    'INSERT INTO contact_messages (name, phone, email, message) VALUES (:n, :p, :e, :m)',
+                    ['n' => $values['name'], 'p' => $values['phone'], 'e' => $values['email'] !== '' ? $values['email'] : null, 'm' => $values['message']]
+                );
+                $_SESSION['_contact_last'] = time();
+                flash_set('success', 'Thank you! Your message has been received. We will contact you soon.');
+                redirect(url('pages/contact.php'));
+            } catch (Throwable $e) {
+                error_log('[CONTACT] ' . $e->getMessage());
+                $errors['_form'] = 'We could not save your message right now. Please call us or try again later.';
+            }
+        }
+    }
 }
 
 // ---- Page settings read by includes/header.php ----
@@ -66,7 +80,6 @@ $bodyClass       = 'page-contact';
 
 require_once INCLUDES_PATH . '/header.php';
 
-// Store details (PLACEHOLDER values) from includes/store-info.php
 $store    = store_info();
 $waNumber = store_whatsapp_number();
 $waUrl    = store_whatsapp_url('Hello, I would like to enquire about your products.');
@@ -83,18 +96,12 @@ $email    = is_valid_email((string) ($store['email'] ?? '')) ? (string) $store['
 
 <section class="section section-contact">
     <div class="container">
-
-        <p class="dev-notice" role="note">
-            <strong>Preview:</strong> the enquiry form is checked on the server but does not send or save your message yet.
-        </p>
-
         <div class="contact-layout">
 
             <!-- ---------------- Contact details ---------------- -->
             <section class="contact-details" aria-labelledby="contact-details-heading">
                 <h2 class="contact-card-title" id="contact-details-heading">Contact Details</h2>
 
-                <!-- WhatsApp -->
                 <div class="contact-method contact-method-whatsapp">
                     <span class="contact-card-icon contact-card-icon-whatsapp"><?= icon('whatsapp', 'icon-lg') ?></span>
                     <div class="contact-method-body">
@@ -110,7 +117,6 @@ $email    = is_valid_email((string) ($store['email'] ?? '')) ? (string) $store['
                     </div>
                 </div>
 
-                <!-- Phone -->
                 <div class="contact-method">
                     <span class="contact-card-icon"><?= icon('phone', 'icon-lg') ?></span>
                     <div class="contact-method-body">
@@ -127,7 +133,6 @@ $email    = is_valid_email((string) ($store['email'] ?? '')) ? (string) $store['
                 </div>
 
 <?php if ($email !== ''): ?>
-                <!-- Email (shown only when a valid email is configured) -->
                 <div class="contact-method">
                     <span class="contact-card-icon"><?= icon('mail', 'icon-lg') ?></span>
                     <div class="contact-method-body">
@@ -137,7 +142,6 @@ $email    = is_valid_email((string) ($store['email'] ?? '')) ? (string) $store['
                 </div>
 <?php endif; ?>
 
-                <!-- Address -->
                 <div class="contact-method">
                     <span class="contact-card-icon contact-card-icon-pin"><?= icon('map-pin', 'icon-lg') ?></span>
                     <div class="contact-method-body">
@@ -151,7 +155,6 @@ $email    = is_valid_email((string) ($store['email'] ?? '')) ? (string) $store['
                     </div>
                 </div>
 
-                <!-- Opening hours -->
                 <div class="contact-method">
                     <span class="contact-card-icon"><?= icon('clock', 'icon-lg') ?></span>
                     <div class="contact-method-body">
@@ -174,22 +177,16 @@ $email    = is_valid_email((string) ($store['email'] ?? '')) ? (string) $store['
             <section class="contact-form-card" aria-labelledby="contact-form-heading">
                 <h2 class="contact-card-title" id="contact-form-heading">Send Us a Message</h2>
 
-<?php if ($formPassed): ?>
-                <div class="flash flash-info" role="status">
-                    Your message looks valid, but sending is not active yet in this preview.
-                    Nothing has been saved or sent.
-                </div>
-<?php elseif ($errors !== []): ?>
+<?php if ($errors !== []): ?>
                 <div class="flash flash-error" role="alert">
                     <?= e($errors['_form'] ?? 'Please correct the highlighted fields and try again.') ?>
                 </div>
 <?php endif; ?>
 
-                <!-- novalidate: browser popups are off; main.js (Batch 5) and PHP show the messages. -->
                 <form class="contact-form" id="contact-form" action="<?= e(url('pages/contact.php')) ?>" method="post" novalidate data-validate-form>
                     <?= csrf_field() ?>
 
-                    <!-- Honeypot: hidden from people, CSS (Batch 4) moves it off-screen. Must stay empty. -->
+                    <!-- Honeypot: hidden from people, CSS moves it off-screen. Must stay empty. -->
                     <div class="form-hp" aria-hidden="true">
                         <label for="ct-website">Leave this field empty</label>
                         <input type="text" id="ct-website" name="website" value="" tabindex="-1" autocomplete="off" data-honeypot>
@@ -227,7 +224,7 @@ $email    = is_valid_email((string) ($store['email'] ?? '')) ? (string) $store['
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-lg btn-block">Send Message</button>
-                    <p class="form-note">Sending is not active yet. For now, please call or use WhatsApp once the number is available.</p>
+                    <p class="form-note">We will contact you on the phone number you enter.</p>
                 </form>
             </section>
         </div>
